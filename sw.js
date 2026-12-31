@@ -1,5 +1,5 @@
 // the viewer itself on the phone, so that it opens with no network. The models are not here: they are in the page's own store
-const V = 'viewer-057ff0f84b86', SHELL = ['./', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'], INBOX = 'viewer-inbox';
+const V = 'viewer-a3970a0ce4c1', SHELL = ['./', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'], INBOX = 'viewer-inbox';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('viewer-') && n !== V && n !== INBOX).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
@@ -14,12 +14,5 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (e.request.method !== 'GET') return;
-  const go = e.request.mode === 'navigate';
-  e.respondWith(caches.open(V).then((c) => c.match(go ? './' : e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)).then((r) => {
-    // a page that shows models is cut off from whoever opened it; the one that takes a file from its opener is not, and shows none (`LOBBY` in app.ts)
-    if (!go || !r.ok || r.redirected || u.searchParams.get('from') === 'file') return r;
-    const h = new Headers(r.headers);
-    h.set('Cross-Origin-Opener-Policy', 'same-origin');
-    return new Response(r.body, { status: 200, headers: h });
-  }));
+  e.respondWith(caches.open(V).then((c) => c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)));
 });
