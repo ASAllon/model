@@ -1,5 +1,5 @@
 // the viewer itself on the phone, so that it opens with no network. The models are not here: they are in the page's own store
-const V = 'viewer-6ff23f1c4bcc', SHELL = ['./', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'], INBOX = 'viewer-inbox';
+const V = 'viewer-a3970a0ce4c1', SHELL = ['./', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'], INBOX = 'viewer-inbox';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('viewer-') && n !== V && n !== INBOX).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
